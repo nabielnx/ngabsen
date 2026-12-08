@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "absensi-toko",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS",
+		// Sajikan /offline.html apa adanya (tanpa redirect ke /offline) agar bisa dipakai service worker.
+		"html_handling": "none"
+	},
+	"services": [
+		{
+			// Self-reference service binding; harus sama dengan "name" di atas.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "absensi-toko"
+		}
+	]
+	// Variabel publik (NEXT_PUBLIC_*) di-inline saat build.
+	// Secret server (SUPABASE_SECRET_KEY) diset via: npx wrangler secret put SUPABASE_SECRET_KEY
+}

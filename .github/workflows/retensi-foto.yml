@@ -1,0 +1,33 @@
+# Hapus selfie lebih dari 30 hari / 1 bulan (data jam absen tetap disimpan).
+# Secrets: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY
+name: Retensi foto
+
+on:
+  schedule:
+    - cron: "30 19 * * *" # 02:30 WIB setiap hari
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Hanya tampilkan (tidak menghapus)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  hapus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Hapus foto lama
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: npm run foto:hapus-lama -- --hari 30 ${{ inputs.dry_run && '--dry-run' || '' }}

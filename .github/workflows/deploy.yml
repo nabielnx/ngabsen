@@ -1,0 +1,41 @@
+# Deploy ke Cloudflare Workers (OpenNext). Dibuild di Linux karena OpenNext tidak menjamin dukungan Windows.
+# Saat ini hanya manual (Actions > Deploy > Run workflow). Untuk deploy otomatis setiap push ke main,
+# tambahkan `push: branches: [main]` di bawah `on:`.
+#
+# Secrets:
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+#   NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  (di-inline saat build)
+# Secret runtime di Worker (sekali saja, dari laptop):
+#   npx wrangler secret put SUPABASE_SECRET_KEY
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build & deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_NAMA_APP: ${{ vars.NEXT_PUBLIC_NAMA_APP }}
+        run: npm run deploy

@@ -1,0 +1,5 @@
+NEXTJS_ENV=development
+# Untuk `npm run preview` (runtime Workers lokal), salin nilai dari .env.local:
+# NEXT_PUBLIC_SUPABASE_URL=
+# NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+# SUPABASE_SECRET_KEY=
