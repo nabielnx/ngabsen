@@ -177,14 +177,14 @@ isOneToOne: false
                   ]
                 },"store_settings": {
                   Row: {
-                    "default_shift_id": number,"id": boolean,"nama_toko": string,"updated_at": string
+                    "default_shift_id": number,"foto_toko": string | null,"id": boolean,"nama_toko": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_shift_id": number,"id"?: boolean,"nama_toko"?: string,"updated_at"?: string
+                    "default_shift_id": number,"foto_toko"?: string | null,"id"?: boolean,"nama_toko"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "default_shift_id"?: number,"id"?: boolean,"nama_toko"?: string,"updated_at"?: string
+                    "default_shift_id"?: number,"foto_toko"?: string | null,"id"?: boolean,"nama_toko"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

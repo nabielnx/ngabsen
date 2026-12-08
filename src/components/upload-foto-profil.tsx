@@ -36,10 +36,12 @@ export function UploadFotoProfil({
   nama,
   foto,
   userId,
+  target,
 }: {
   nama: string;
   foto: string | null;
   userId?: string;
+  target?: "toko";
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -136,7 +138,8 @@ export function UploadFotoProfil({
       });
       const fd = new FormData();
       fd.set("foto", blob, "profil.jpg");
-      if (userId) fd.set("user_id", userId);
+      if (target) fd.set("target", target);
+      else if (userId) fd.set("user_id", userId);
 
       const res = await fetch("/api/foto-profil", { method: "POST", body: fd });
       const data = (await res.json().catch(() => null)) as
@@ -161,7 +164,11 @@ export function UploadFotoProfil({
     setError(null);
     setProses(true);
     try {
-      const url = userId ? `/api/foto-profil?user_id=${encodeURIComponent(userId)}` : "/api/foto-profil";
+      const url = target
+        ? `/api/foto-profil?target=${encodeURIComponent(target)}`
+        : userId
+          ? `/api/foto-profil?user_id=${encodeURIComponent(userId)}`
+          : "/api/foto-profil";
       const res = await fetch(url, { method: "DELETE" });
       const data = (await res.json().catch(() => null)) as { ok: boolean; pesan?: string } | null;
       if (!data?.ok) throw new Error(data?.pesan ?? "Gagal menghapus foto profil.");

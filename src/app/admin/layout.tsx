@@ -7,9 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getPengaturan } from "@/lib/data";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  await requireAdmin();
   const supabase = await createClient();
-  const [pengaturan, { count }] = await Promise.all([
+  const [, pengaturan, { count }] = await Promise.all([
+    requireAdmin(),
     getPengaturan(),
     supabase.from("pengajuan_libur").select("*", { count: "exact", head: true }).eq("status", "menunggu"),
   ]);

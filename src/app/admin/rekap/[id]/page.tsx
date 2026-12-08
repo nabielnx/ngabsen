@@ -9,11 +9,13 @@ import { bulanDariParam, tanggalDalamBulan, tanggalJakarta } from "@/lib/waktu";
 import { RekapDetailList } from "./rekap-detail-list";
 
 export default async function RekapDetailPage({ params, searchParams }: PageProps<"/admin/rekap/[id]">) {
-  await requireAdmin();
-  const { id } = await params;
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { bulan, bulanIni } = bulanDariParam((await searchParams).bulan);
-  const [data] = await ambilRekap({ tanggalList: tanggalDalamBulan(bulan), userId: id });
+  const { bulan, bulanIni } = bulanDariParam(sp.bulan);
+  const [, [data]] = await Promise.all([
+    requireAdmin(),
+    ambilRekap({ tanggalList: tanggalDalamBulan(bulan), userId: id }),
+  ]);
   if (!data) notFound();
   const r = data.ringkasan;
   const hariIni = tanggalJakarta();

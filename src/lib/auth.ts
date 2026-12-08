@@ -3,17 +3,16 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/database.types";
-import { sedangModeAbsen } from "@/lib/mode-absen";
+import { getSesi, sedangModeAbsen } from "@/lib/mode-absen";
 
 export type Profil = Tables<"profiles">;
 
 /** Profil user yang sedang login (di-cache per request). null bila belum login. */
 export const getProfil = cache(async (): Promise<Profil | null> => {
+  const sesi = await getSesi();
+  if (!sesi) return null;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const userId = data?.claims?.sub;
-  if (!userId) return null;
-  const { data: profil } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+  const { data: profil } = await supabase.from("profiles").select("*").eq("id", sesi.userId).maybeSingle();
   return profil ?? null;
 });
 
@@ -25,18 +24,22 @@ export async function requireUser(): Promise<Profil> {
   return profil;
 }
 
-/** Wajib admin aktif dan sesinya TIDAK sedang dikunci ke mode absen. */
+/** Wajib admin aktif dan sesinya TIDAK sedang dikunci ke mode absen (cek paralel). */
 export async function requireAdmin(): Promise<Profil> {
-  const profil = await requireUser();
+  const [profil, terkunci] = await Promise.all([getProfil(), sedangModeAbsen()]);
+  if (!profil) redirect("/login");
+  if (!profil.aktif) redirect("/login?error=nonaktif");
   if (profil.role !== "admin") redirect("/");
-  if (await sedangModeAbsen()) redirect("/kios");
+  if (terkunci) redirect("/kios");
   return profil;
 }
 
-/** Untuk layar absen di tablet: wajib admin yang sesinya sedang dikunci ke mode absen. */
+/** Untuk layar absen di tablet: wajib admin yang sesinya sedang dikunci ke mode absen (cek paralel). */
 export async function requireModeAbsen(): Promise<Profil> {
-  const profil = await requireUser();
+  const [profil, terkunci] = await Promise.all([getProfil(), sedangModeAbsen()]);
+  if (!profil) redirect("/login");
+  if (!profil.aktif) redirect("/login?error=nonaktif");
   if (profil.role !== "admin") redirect("/");
-  if (!(await sedangModeAbsen())) redirect("/admin/mode-absen");
+  if (!terkunci) redirect("/admin/mode-absen");
   return profil;
 }

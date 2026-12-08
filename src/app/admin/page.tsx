@@ -15,9 +15,11 @@ import { KoreksiDialog } from "./koreksi-dialog";
 export const metadata = { title: "Hari ini · Admin" };
 
 export default async function AdminHarianPage({ searchParams }: PageProps<"/admin">) {
-  await requireAdmin();
   const { tanggal, hariIni } = tanggalDariParam((await searchParams).tanggal);
-  const baris = await ambilRekap({ tanggalList: [tanggal], sertakanNonaktif: false });
+  const [, baris] = await Promise.all([
+    requireAdmin(),
+    ambilRekap({ tanggalList: [tanggal], sertakanNonaktif: false }),
+  ]);
   const data = baris
     .map((b) => ({ ...b, h: b.hari[0] }))
     .filter((b) => b.h.status !== "belum_mulai" && b.h.status !== "nonaktif");

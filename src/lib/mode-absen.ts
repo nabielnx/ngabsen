@@ -10,15 +10,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *  - database juga mencabut hak admin sesi ini (private.is_admin),
  *  - membersihkan cookie browser = keluar akun, bukan membuka kunci.
  */
-const sesi = cache(async (): Promise<{ userId: string; sessionId: string } | null> => {
+export const getSesi = cache(async (): Promise<{ userId: string; sessionId: string | null } | null> => {
   const { data } = await (await createClient()).auth.getClaims();
   const c = data?.claims;
-  return c?.sub && typeof c.session_id === "string" ? { userId: c.sub, sessionId: c.session_id } : null;
+  if (!c?.sub) return null;
+  return { userId: c.sub, sessionId: typeof c.session_id === "string" ? c.session_id : null };
 });
 
 export const sedangModeAbsen = cache(async (): Promise<boolean> => {
-  const s = await sesi();
-  if (!s) return false;
+  const s = await getSesi();
+  if (!s?.sessionId) return false;
   const { data } = await createAdminClient().from("mode_absen").select("session_id").eq("session_id", s.sessionId).maybeSingle();
   return Boolean(data);
 });
@@ -42,8 +43,8 @@ export async function cekPin(userId: string, pin: string): Promise<HasilPin> {
 }
 
 export async function mulaiModeAbsen(): Promise<void> {
-  const s = await sesi();
-  if (!s) throw new Error("Sesi berakhir. Silakan masuk lagi.");
+  const s = await getSesi();
+  if (!s?.sessionId) throw new Error("Sesi berakhir. Silakan masuk lagi.");
   const admin = createAdminClient();
   // Bersihkan sesi lama (>30 hari) agar tabel tidak menumpuk bila tablet keluar tanpa logout.
   const batas = new Date(Date.now() - 30 * 86400_000).toISOString();
@@ -56,6 +57,6 @@ export async function mulaiModeAbsen(): Promise<void> {
 
 /** Lepas kunci sesi ini (setelah PIN benar, atau saat keluar akun). */
 export async function akhiriModeAbsen(): Promise<void> {
-  const s = await sesi();
-  if (s) await createAdminClient().from("mode_absen").delete().eq("session_id", s.sessionId);
+  const s = await getSesi();
+  if (s?.sessionId) await createAdminClient().from("mode_absen").delete().eq("session_id", s.sessionId);
 }

@@ -10,11 +10,11 @@ import { DialogLiburKaryawan, DialogLiburToko } from "./forms";
 export const metadata = { title: "Libur · Admin" };
 
 export default async function AdminLiburPage() {
-  await requireAdmin();
   const supabase = await createClient();
   const hariIni = tanggalJakarta();
 
-  const [{ data: menunggu }, { data: riwayat }, { data: liburToko }, { data: karyawan }] = await Promise.all([
+  const [, { data: menunggu }, { data: riwayat }, { data: liburToko }, { data: karyawan }] = await Promise.all([
+    requireAdmin(),
     supabase.from("pengajuan_libur").select("*, profil:profiles!pengajuan_libur_user_id_fkey(nama)").eq("status", "menunggu").order("tanggal_mulai"),
     supabase.from("pengajuan_libur").select("*, profil:profiles!pengajuan_libur_user_id_fkey(nama)").neq("status", "menunggu")
       .gte("tanggal_selesai", tambahHari(hariIni, -60)).order("tanggal_mulai", { ascending: false }).limit(50),

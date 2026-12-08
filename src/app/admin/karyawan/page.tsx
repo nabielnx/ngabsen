@@ -6,14 +6,16 @@ import { AturAkunDialog, TambahKaryawanDialog } from "./dialogs";
 export const metadata = { title: "Karyawan · Admin" };
 
 export default async function KaryawanPage() {
-  const admin = await requireAdmin();
   const supabase = await createClient();
-  const { data: profil } = await supabase
-    .from("profiles")
-    .select("id, nama, username, no_hp, role, aktif, tanggal_mulai, foto_profil")
-    .order("aktif", { ascending: false })
-    .order("role", { ascending: false })
-    .order("nama");
+  const [admin, { data: profil }] = await Promise.all([
+    requireAdmin(),
+    supabase
+      .from("profiles")
+      .select("id, nama, username, no_hp, role, aktif, tanggal_mulai, foto_profil")
+      .order("aktif", { ascending: false })
+      .order("role", { ascending: false })
+      .order("nama"),
+  ]);
 
   const daftar = profil ?? [];
   const karyawan = daftar.filter((p) => p.role === "karyawan");

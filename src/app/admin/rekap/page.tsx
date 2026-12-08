@@ -8,10 +8,9 @@ import { TombolEksporLazy as TombolEkspor } from "./tombol-ekspor-lazy";
 export const metadata = { title: "Rekap bulanan · Admin" };
 
 export default async function RekapPage({ searchParams }: PageProps<"/admin/rekap">) {
-  await requireAdmin();
   const { bulan, bulanIni } = bulanDariParam((await searchParams).bulan);
   const tanggalList = tanggalDalamBulan(bulan);
-  const baris = await ambilRekap({ tanggalList });
+  const [, baris] = await Promise.all([requireAdmin(), ambilRekap({ tanggalList })]);
   const hariIni = tanggalJakarta();
   const periode =
     bulan === bulanIni
