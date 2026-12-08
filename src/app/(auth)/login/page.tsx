@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Masuk · Absensi Toko" };
+export const dynamic = "force-dynamic";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const [profil, { data: toko }, sp] = await Promise.all([
