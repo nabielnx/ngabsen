@@ -18,6 +18,7 @@ const KODE_ERROR: Record<string, { pesan: string; http: number }> = {
   MASIH_DALAM_AKTIVITAS: { pesan: "Selesaikan aktivitas yang sedang berjalan dulu (Kembali Kerja).", http: 409 },
   TIDAK_ADA_AKTIVITAS_AKTIF: { pesan: "Tidak ada aktivitas yang sedang berjalan.", http: 409 },
   AKTIVITAS_TIDAK_VALID: { pesan: "Jenis aktivitas tidak ditemukan atau nonaktif.", http: 400 },
+  SUDAH_ISTIRAHAT_SHIFT: { pesan: "Anda sudah mengambil istirahat shift hari ini.", http: 409 },
 };
 
 type ErrorDb = { message: string; details?: string | null };

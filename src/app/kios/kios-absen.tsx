@@ -22,6 +22,7 @@ type Karyawan = {
   jamMasuk: string | null;
   jamPulang: string | null;
   aktivitasAktif: AktivitasAktif | null;
+  shiftTerpilih: string | null;
 };
 
 type Pilihan =
@@ -219,24 +220,30 @@ export function KiosAbsen({
             <div className="flex flex-col gap-3">
               {jenisAktivitas.length > 0 && (
                 <div className="grid grid-cols-2 gap-2">
-                  {jenisAktivitas.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        const k = menuKaryawan;
-                        setMenuKaryawan(null);
-                        setPilih({ k, mode: "mulai", item });
-                      }}
-                      className="flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left hover:bg-muted"
-                    >
-                      <span className="text-sm font-semibold">{item.nama}</span>
-                      <span className="text-xs tabular-nums text-muted-foreground">
-                        {item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}
-                        maks {item.batas_menit} mnt
-                      </span>
-                    </button>
-                  ))}
+                  {jenisAktivitas.map((item) => {
+                    const adalahShift = /shift\s*[12]/i.test(item.nama);
+                    const nonaktif = Boolean(menuKaryawan.shiftTerpilih && adalahShift);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled={nonaktif}
+                        onClick={() => {
+                          const k = menuKaryawan;
+                          setMenuKaryawan(null);
+                          setPilih({ k, mode: "mulai", item });
+                        }}
+                        className="flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-55 disabled:hover:bg-muted/50"
+                      >
+                        <span className="text-sm font-semibold">{item.nama}</span>
+                        <span className="text-xs tabular-nums text-muted-foreground">
+                          {nonaktif
+                            ? `Sudah pilih ${menuKaryawan.shiftTerpilih}`
+                            : `${item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}maks ${item.batas_menit} mnt`}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               <Button

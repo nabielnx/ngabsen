@@ -18,5 +18,10 @@ describe("terjemahkanError", () => {
       pesan: "Jenis aktivitas tidak ditemukan atau nonaktif.",
       http: 400,
     });
+    expect(terjemahkanError({ message: "SUDAH_ISTIRAHAT_SHIFT" })).toEqual({
+      kode: "SUDAH_ISTIRAHAT_SHIFT",
+      pesan: "Anda sudah mengambil istirahat shift hari ini.",
+      http: 409,
+    });
   });
 });

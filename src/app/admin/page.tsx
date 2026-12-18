@@ -26,6 +26,14 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
 
   const hitung = (...status: StatusHari[]) => data.filter((b) => status.includes(b.h.status)).length;
 
+  const kelompokShift = (pola: RegExp) =>
+    data.flatMap((b) => {
+      const act = (b.h.aktivitas ?? []).find((a) => pola.test(a.nama_aktivitas));
+      return act ? [{ nama: b.profil.nama, act }] : [];
+    });
+  const shift1 = kelompokShift(/shift\s*1/i);
+  const shift2 = kelompokShift(/shift\s*2/i);
+
   return (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -49,6 +57,40 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
           { label: "Libur", nilai: hitung("libur", "libur_toko"), warna: "text-libur" },
         ]}
       />
+
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Kelompok istirahat">
+        {[
+          { judul: "Istirahat Shift 1", jam: "12:00 - 13:00", daftar: shift1 },
+          { judul: "Istirahat Shift 2", jam: "13:00 - 14:00", daftar: shift2 },
+        ].map((g) => (
+          <div key={g.judul} className="rounded-xl border p-3.5">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold">{g.judul}</h2>
+                <p className="text-xs text-muted-foreground">{g.jam}</p>
+              </div>
+              <span className="text-xs font-semibold tabular-nums text-muted-foreground">{g.daftar.length} orang</span>
+            </div>
+            {g.daftar.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Belum ada yang pilih.</p>
+            ) : (
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {g.daftar.map(({ nama, act }) => (
+                  <li key={act.id} className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium">{nama}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {formatJam(act.jam_mulai)}-{act.jam_selesai ? formatJam(act.jam_selesai) : "sedang keluar"}
+                      {act.telat_kembali_menit > 0 && (
+                        <span className="ml-1 font-semibold text-alpa">+{act.telat_kembali_menit}m</span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </section>
 
       <ul className="flex flex-col divide-y-[1.5px]">
         {data.length === 0 && (

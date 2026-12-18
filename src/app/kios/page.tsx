@@ -24,8 +24,7 @@ export default async function KiosPage() {
       db
         .from("attendance_activities")
         .select("id, user_id, nama_aktivitas, batas_menit, jam_mulai, jam_selesai")
-        .eq("tanggal", hariIni)
-        .is("jam_selesai", null),
+        .eq("tanggal", hariIni),
       db
         .from("activity_types")
         .select("id, nama, jam_anjuran, batas_menit")
@@ -34,7 +33,12 @@ export default async function KiosPage() {
         .order("id"),
     ]);
   const absenPer = new Map((absen ?? []).map((a) => [a.user_id, a]));
-  const aktifPer = new Map((aktivitas ?? []).map((a) => [a.user_id, a]));
+  const aktifPer = new Map<string, { id: number; nama_aktivitas: string; batas_menit: number; jam_mulai: string }>();
+  const shiftPer = new Map<string, string>();
+  for (const a of aktivitas ?? []) {
+    if (!a.jam_selesai) aktifPer.set(a.user_id, a);
+    if (/shift\s*[12]/i.test(a.nama_aktivitas)) shiftPer.set(a.user_id, a.nama_aktivitas);
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 p-4 md:p-8">
@@ -57,6 +61,7 @@ export default async function KiosPage() {
           jamMasuk: absenPer.get(k.id)?.jam_masuk ?? null,
           jamPulang: absenPer.get(k.id)?.jam_pulang ?? null,
           aktivitasAktif: aktifPer.get(k.id) ?? null,
+          shiftTerpilih: shiftPer.get(k.id) ?? null,
         }))}
       />
       <footer className="mt-auto flex justify-end">

@@ -47,6 +47,7 @@ export function AbsenPanel({ jamMasuk, jamPulang, jenisAktivitas, aktivitasHariI
 
   const sedangAktif = aktivitasHariIni.find((a) => !a.jam_selesai) ?? null;
   const sudahSelesai = aktivitasHariIni.filter((a) => a.jam_selesai !== null);
+  const shiftTerpilih = aktivitasHariIni.find((a) => /shift\s*[12]/i.test(a.nama_aktivitas)) ?? null;
 
   function bukaKamera(t: TargetKamera) {
     setError(null);
@@ -172,20 +173,26 @@ export function AbsenPanel({ jamMasuk, jamPulang, jenisAktivitas, aktivitasHariI
                   Aktivitas Tengah Hari
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  {jenisAktivitas.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => bukaKamera({ mode: "mulai", item })}
-                      className="flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      <span className="text-sm font-semibold">{item.nama}</span>
-                      <span className="text-xs tabular-nums text-muted-foreground">
-                        {item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}
-                        maks {item.batas_menit} mnt
-                      </span>
-                    </button>
-                  ))}
+                  {jenisAktivitas.map((item) => {
+                    const adalahShift = /shift\s*[12]/i.test(item.nama);
+                    const nonaktif = Boolean(shiftTerpilih && adalahShift);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled={nonaktif}
+                        onClick={() => bukaKamera({ mode: "mulai", item })}
+                        className="flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-55 disabled:hover:bg-muted/50"
+                      >
+                        <span className="text-sm font-semibold">{item.nama}</span>
+                        <span className="text-xs tabular-nums text-muted-foreground">
+                          {nonaktif
+                            ? `Sudah pilih ${shiftTerpilih?.nama_aktivitas}`
+                            : `${item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}maks ${item.batas_menit} mnt`}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             )
