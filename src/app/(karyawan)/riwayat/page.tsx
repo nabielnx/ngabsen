@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { ambilRekap } from "@/lib/data";
 import { formatDurasi, formatRentangJam } from "@/lib/rekap";
-import { bulanDariParam, formatTanggalPendek, namaHari, tanggalDalamBulan } from "@/lib/waktu";
+import { formatJam, bulanDariParam, formatTanggalPendek, namaHari, tanggalDalamBulan } from "@/lib/waktu";
 import { KartuStat } from "@/components/kartu-stat";
 import { PilihBulan } from "@/components/pilih-bulan";
 import { StatusBadge } from "@/components/status-badge";
@@ -51,6 +51,14 @@ export default async function RiwayatPage({ searchParams }: PageProps<"/riwayat"
               ) : h.keterangan ? (
                 <p className="max-w-40 truncate text-sm text-muted-foreground">{h.keterangan}</p>
               ) : null}
+              {(h.aktivitas ?? []).map((act) => (
+                <p key={act.id} className="text-xs tabular-nums text-muted-foreground">
+                  {act.nama_aktivitas} {formatJam(act.jam_mulai)}-{act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
+                  {act.telat_kembali_menit > 0 && (
+                    <span className="ml-1 font-semibold text-alpa">(+{act.telat_kembali_menit} mnt)</span>
+                  )}
+                </p>
+              ))}
             </div>
           </li>
         ))}

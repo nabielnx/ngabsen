@@ -16,12 +16,25 @@ export default async function KiosPage() {
   await requireModeAbsen();
   const hariIni = tanggalJakarta();
   const db = createAdminClient();
-  const [{ data: toko }, { data: karyawan }, { data: absen }] = await Promise.all([
-    db.from("store_settings").select("nama_toko").single(),
-    db.from("profiles").select("id, nama, foto_profil").eq("role", "karyawan").eq("aktif", true).order("nama"),
-    db.from("attendance").select("user_id, jam_masuk, jam_pulang").eq("tanggal", hariIni),
-  ]);
+  const [{ data: toko }, { data: karyawan }, { data: absen }, { data: aktivitas }, { data: jenisAktivitas }] =
+    await Promise.all([
+      db.from("store_settings").select("nama_toko").single(),
+      db.from("profiles").select("id, nama, foto_profil").eq("role", "karyawan").eq("aktif", true).order("nama"),
+      db.from("attendance").select("user_id, jam_masuk, jam_pulang").eq("tanggal", hariIni),
+      db
+        .from("attendance_activities")
+        .select("id, user_id, nama_aktivitas, batas_menit, jam_mulai, jam_selesai")
+        .eq("tanggal", hariIni)
+        .is("jam_selesai", null),
+      db
+        .from("activity_types")
+        .select("id, nama, jam_anjuran, batas_menit")
+        .eq("aktif", true)
+        .order("urutan")
+        .order("id"),
+    ]);
   const absenPer = new Map((absen ?? []).map((a) => [a.user_id, a]));
+  const aktifPer = new Map((aktivitas ?? []).map((a) => [a.user_id, a]));
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 p-4 md:p-8">
@@ -36,12 +49,14 @@ export default async function KiosPage() {
       </header>
       <KiosAbsen
         hariIni={hariIni}
+        jenisAktivitas={jenisAktivitas ?? []}
         karyawan={(karyawan ?? []).map((k) => ({
           id: k.id,
           nama: k.nama,
           fotoProfil: k.foto_profil,
           jamMasuk: absenPer.get(k.id)?.jam_masuk ?? null,
           jamPulang: absenPer.get(k.id)?.jam_pulang ?? null,
+          aktivitasAktif: aktifPer.get(k.id) ?? null,
         }))}
       />
       <footer className="mt-auto flex justify-end">

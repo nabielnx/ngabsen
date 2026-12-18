@@ -6,6 +6,7 @@ import { hitungHari, ringkas, type HariRekap, type LiburPribadi, type Ringkasan 
 import { tanggalJakarta } from "@/lib/waktu";
 
 export type Shift = Tables<"shifts">;
+export type JenisAktivitas = Tables<"activity_types">;
 export type Pengaturan = Tables<"store_settings"> & { shift: Shift };
 
 /** Pengaturan toko + shift default. Di-cache per request (layout & page memakai hasil yang sama). */
@@ -34,12 +35,21 @@ export type AbsenRekap = Pick<
   | "via_tablet_masuk" | "via_tablet_pulang"
 >;
 
+const KOLOM_AKTIVITAS =
+  "id, user_id, activity_type_id, nama_aktivitas, batas_menit, tanggal, jam_mulai, foto_mulai, via_tablet_mulai, jam_selesai, foto_selesai, via_tablet_selesai, durasi_menit, telat_kembali_menit, foto_dihapus_at";
+export type AktivitasRekap = Pick<
+  Tables<"attendance_activities">,
+  | "id" | "user_id" | "activity_type_id" | "nama_aktivitas" | "batas_menit" | "tanggal"
+  | "jam_mulai" | "foto_mulai" | "via_tablet_mulai" | "jam_selesai" | "foto_selesai" | "via_tablet_selesai"
+  | "durasi_menit" | "telat_kembali_menit" | "foto_dihapus_at"
+>;
+
 export type BarisRekap = {
   profil: Pick<
     Tables<"profiles">,
     "id" | "nama" | "username" | "no_hp" | "aktif" | "tanggal_mulai" | "nonaktif_sejak" | "shift_id" | "foto_profil"
   >;
-  hari: HariRekap<AbsenRekap>[];
+  hari: HariRekap<AbsenRekap, AktivitasRekap>[];
   ringkasan: Ringkasan;
 };
 
@@ -73,6 +83,12 @@ export async function ambilRekap(opts: {
     .lte("tanggal_mulai", sampai)
     .order("nama");
   let qAbsen = supabase.from("attendance").select(KOLOM_ABSEN).gte("tanggal", dari).lte("tanggal", sampai);
+  let qAktivitas = supabase
+    .from("attendance_activities")
+    .select(KOLOM_AKTIVITAS)
+    .gte("tanggal", dari)
+    .lte("tanggal", sampai)
+    .order("jam_mulai");
   let qPengajuan = supabase
     .from("pengajuan_libur")
     .select("user_id, tanggal_mulai, tanggal_selesai, alasan")
@@ -82,23 +98,26 @@ export async function ambilRekap(opts: {
   if (opts.userId) {
     qProfil = qProfil.eq("id", opts.userId);
     qAbsen = qAbsen.eq("user_id", opts.userId);
+    qAktivitas = qAktivitas.eq("user_id", opts.userId);
     qPengajuan = qPengajuan.eq("user_id", opts.userId);
   }
 
-  const [profilRes, absenRes, tokoRes, pengajuanRes, shiftRes, pengaturan] = await Promise.all([
+  const [profilRes, absenRes, aktivitasRes, tokoRes, pengajuanRes, shiftRes, pengaturan] = await Promise.all([
     qProfil,
     qAbsen,
+    qAktivitas,
     supabase.from("libur_toko").select("tanggal, keterangan").gte("tanggal", dari).lte("tanggal", sampai),
     qPengajuan,
     supabase.from("shifts").select("*"),
     getPengaturan(),
   ]);
-  for (const r of [profilRes, absenRes, tokoRes, pengajuanRes, shiftRes]) {
+  for (const r of [profilRes, absenRes, aktivitasRes, tokoRes, pengajuanRes, shiftRes]) {
     if (r.error) throw new Error(`Gagal memuat rekap: ${r.error.message}`);
   }
 
   const shifts = new Map((shiftRes.data ?? []).map((s) => [s.id, s]));
   const absenPerUser = kelompokkan<AbsenRekap>(absenRes.data ?? []);
+  const aktivitasPerUser = kelompokkan<AktivitasRekap>(aktivitasRes.data ?? []);
   const liburPerUser = kelompokkan<LiburPribadi & { user_id: string }>(pengajuanRes.data ?? []);
   const hariIni = tanggalJakarta();
   const sekarang = new Date();
@@ -112,7 +131,13 @@ export async function ambilRekap(opts: {
         (p.nonaktif_sejak !== null && p.nonaktif_sejak > dari),
     )
     .map((p) => {
-      const hari = hitungHari({
+      const actMap = new Map<string, AktivitasRekap[]>();
+      for (const a of aktivitasPerUser.get(p.id) ?? []) {
+        const list = actMap.get(a.tanggal);
+        if (list) list.push(a);
+        else actMap.set(a.tanggal, [a]);
+      }
+      const hari: HariRekap<AbsenRekap, AktivitasRekap>[] = hitungHari({
         tanggalList: opts.tanggalList,
         hariIni,
         sekarang,
@@ -122,7 +147,7 @@ export async function ambilRekap(opts: {
         absensi: absenPerUser.get(p.id) ?? [],
         liburToko: tokoRes.data ?? [],
         liburPribadi: liburPerUser.get(p.id) ?? [],
-      });
+      }).map((h) => ({ ...h, aktivitas: actMap.get(h.tanggal) ?? [] }));
       return { profil: p, hari, ringkasan: ringkas(hari, hariIni) };
     });
 }

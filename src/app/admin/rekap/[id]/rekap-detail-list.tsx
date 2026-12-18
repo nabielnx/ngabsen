@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FotoAbsen } from "@/components/foto-absen";
 import { StatusBadge } from "@/components/status-badge";
-import type { AbsenRekap } from "@/lib/data";
+import type { AbsenRekap, AktivitasRekap } from "@/lib/data";
 import { RETENSI_FOTO_HARI } from "@/lib/foto";
 import { formatDurasi, formatRentangJam, type HariRekap } from "@/lib/rekap";
 import { cn } from "@/lib/utils";
@@ -16,8 +16,14 @@ type Filter = "semua" | "perlu_cek";
 
 const PER_HALAMAN = 10;
 
-function hariPerluCek(h: HariRekap<AbsenRekap>): boolean {
-  return h.status === "telat" || h.status === "alpa" || h.tidakAbsenPulang || h.pulangCepat;
+function hariPerluCek(h: HariRekap<AbsenRekap, AktivitasRekap>): boolean {
+  return (
+    h.status === "telat" ||
+    h.status === "alpa" ||
+    h.tidakAbsenPulang ||
+    h.pulangCepat ||
+    (h.aktivitas ?? []).some((a) => a.telat_kembali_menit > 0 || !a.jam_selesai)
+  );
 }
 
 export function RekapDetailList({
@@ -27,7 +33,7 @@ export function RekapDetailList({
 }: {
   userId: string;
   nama: string;
-  hari: HariRekap<AbsenRekap>[];
+  hari: HariRekap<AbsenRekap, AktivitasRekap>[];
 }) {
   const [filter, setFilter] = useState<Filter>("semua");
   const [halaman, setHalaman] = useState(1);
@@ -126,6 +132,25 @@ export function RekapDetailList({
                       <span>Foto dihapus otomatis (&gt;{RETENSI_FOTO_HARI} hari)</span>
                     )}
                   </div>
+                  {(h.aktivitas ?? []).length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {(h.aktivitas ?? []).map((act) => (
+                        <span key={act.id} className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-0.5 text-xs">
+                          <span className="font-medium">{act.nama_aktivitas}</span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {formatJam(act.jam_mulai)}-{act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
+                          </span>
+                          {act.telat_kembali_menit > 0 && (
+                            <span className="font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
+                          )}
+                          <FotoAbsen path={act.foto_mulai ?? null} label={`Mulai ${act.nama_aktivitas}`} nama={nama} jam={formatJam(act.jam_mulai)} viaTablet={act.via_tablet_mulai} />
+                          {act.jam_selesai && (
+                            <FotoAbsen path={act.foto_selesai ?? null} label={`Kembali ${act.nama_aktivitas}`} nama={nama} jam={formatJam(act.jam_selesai)} viaTablet={act.via_tablet_selesai} />
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 {h.status !== "nonaktif" && (
                   <KoreksiDialog

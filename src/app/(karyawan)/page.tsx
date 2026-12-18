@@ -16,13 +16,25 @@ export default async function AbsenPage() {
     supabase.from("shifts").select("*"),
     supabase.from("libur_toko").select("keterangan").eq("tanggal", hariIni).maybeSingle(),
   ]);
-  const [absenRes, liburRes] = await Promise.all([
+  const [absenRes, aktivitasRes, jenisAktivitasRes, liburRes] = await Promise.all([
     supabase
       .from("attendance")
       .select("jam_masuk, jam_pulang, jadwal_masuk, jadwal_pulang, status, telat_menit")
       .eq("user_id", profil.id)
       .eq("tanggal", hariIni)
       .maybeSingle(),
+    supabase
+      .from("attendance_activities")
+      .select("id, activity_type_id, nama_aktivitas, batas_menit, jam_mulai, jam_selesai, durasi_menit, telat_kembali_menit")
+      .eq("user_id", profil.id)
+      .eq("tanggal", hariIni)
+      .order("jam_mulai"),
+    supabase
+      .from("activity_types")
+      .select("id, nama, jam_anjuran, batas_menit")
+      .eq("aktif", true)
+      .order("urutan")
+      .order("id"),
     supabase
       .from("pengajuan_libur")
       .select("alasan")
@@ -65,7 +77,12 @@ export default async function AbsenPage() {
         </p>
       </div>
 
-      <AbsenPanel jamMasuk={absen?.jam_masuk ?? null} jamPulang={absen?.jam_pulang ?? null} />
+      <AbsenPanel
+        jamMasuk={absen?.jam_masuk ?? null}
+        jamPulang={absen?.jam_pulang ?? null}
+        jenisAktivitas={jenisAktivitasRes.data ?? []}
+        aktivitasHariIni={aktivitasRes.data ?? []}
+      />
     </main>
   );
 }

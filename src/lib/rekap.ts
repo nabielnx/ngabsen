@@ -46,6 +46,21 @@ export type AbsenRingkas = {
   telat_menit: number;
 };
 
+export type AktivitasRingkas = {
+  id: number;
+  tanggal: string;
+  nama_aktivitas: string;
+  batas_menit: number;
+  jam_mulai: string;
+  jam_selesai: string | null;
+  durasi_menit: number | null;
+  telat_kembali_menit: number;
+  foto_mulai?: string | null;
+  foto_selesai?: string | null;
+  via_tablet_mulai?: boolean;
+  via_tablet_selesai?: boolean;
+};
+
 export type LiburPribadi = { tanggal_mulai: string; tanggal_selesai: string; alasan: string };
 
 export type InputRekap<A extends AbsenRingkas = AbsenRingkas> = {
@@ -62,11 +77,12 @@ export type InputRekap<A extends AbsenRingkas = AbsenRingkas> = {
   liburPribadi: LiburPribadi[];
 };
 
-export type HariRekap<A extends AbsenRingkas = AbsenRingkas> = {
+export type HariRekap<A extends AbsenRingkas = AbsenRingkas, Act extends AktivitasRingkas = AktivitasRingkas> = {
   tanggal: string;
   status: StatusHari;
   keterangan?: string;
   absen?: A;
+  aktivitas?: Act[];
   tidakAbsenPulang: boolean;
   pulangCepat: boolean;
   menitKerja: number | null;
@@ -78,6 +94,7 @@ export type Ringkasan = {
   tepatWaktu: number;
   telat: number;
   totalTelatMenit: number;
+  totalTelatKembaliMenit: number;
   alpa: number;
   liburToko: number;
   libur: number;
@@ -141,6 +158,7 @@ export function ringkas(hari: HariRekap[], sampaiTanggal?: string): Ringkasan {
     tepatWaktu: 0,
     telat: 0,
     totalTelatMenit: 0,
+    totalTelatKembaliMenit: 0,
     alpa: 0,
     liburToko: 0,
     libur: 0,
@@ -150,6 +168,9 @@ export function ringkas(hari: HariRekap[], sampaiTanggal?: string): Ringkasan {
   };
   for (const h of hari) {
     if (sampaiTanggal && h.tanggal > sampaiTanggal) continue;
+    for (const act of h.aktivitas ?? []) {
+      r.totalTelatKembaliMenit += act.telat_kembali_menit;
+    }
     switch (h.status) {
       case "tepat_waktu":
       case "telat":

@@ -38,3 +38,59 @@ export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<
   revalidatePath("/", "layout");
   return { ok: "Pengaturan tersimpan." };
 }
+
+const aktivitasSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  nama: z.string().trim().min(1, "Isi nama aktivitas").max(50),
+  jam_anjuran: z.string().trim().max(40).optional().default(""),
+  batas_menit: z.coerce.number().int().min(1, "Minimal 1 menit").max(240, "Maksimal 240 menit"),
+  aktif: z.enum(["true", "false"]).transform((v) => v === "true"),
+});
+
+export async function simpanAktivitas(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const r = parseForm(aktivitasSchema, fd);
+  if (!r.success) return { error: r.error };
+  const d = r.data;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("activity_types")
+    .update({
+      nama: d.nama,
+      jam_anjuran: d.jam_anjuran || null,
+      batas_menit: d.batas_menit,
+      aktif: d.aktif,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", d.id);
+  if (error) return { error: `Gagal menyimpan: ${error.message}` };
+  revalidatePath("/admin/pengaturan");
+  revalidatePath("/");
+  revalidatePath("/kios");
+  return { ok: `${d.nama} tersimpan.` };
+}
+
+const tambahAktivitasSchema = z.object({
+  nama: z.string().trim().min(1, "Isi nama aktivitas").max(50),
+  jam_anjuran: z.string().trim().max(40).optional().default(""),
+  batas_menit: z.coerce.number().int().min(1, "Minimal 1 menit").max(240, "Maksimal 240 menit"),
+});
+
+export async function tambahAktivitas(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const r = parseForm(tambahAktivitasSchema, fd);
+  if (!r.success) return { error: r.error };
+  const d = r.data;
+  const supabase = await createClient();
+  const { error } = await supabase.from("activity_types").insert({
+    nama: d.nama,
+    jam_anjuran: d.jam_anjuran || null,
+    batas_menit: d.batas_menit,
+    urutan: 99,
+  });
+  if (error) return { error: `Gagal menambah: ${error.message}` };
+  revalidatePath("/admin/pengaturan");
+  revalidatePath("/");
+  revalidatePath("/kios");
+  return { ok: `${d.nama} ditambahkan.` };
+}

@@ -21,6 +21,7 @@ export type RekapEkspor = {
       jamPulang: string;
       telatMenit: number;
       menitKerja: number | null;
+      aktivitas: string;
       keterangan: string;
     }[];
   }[];
@@ -44,6 +45,12 @@ export function keRekapEkspor(bulan: string, namaToko: string, baris: BarisRekap
           if (h.tidakAbsenPulang) ket.push("Tidak absen pulang");
           if (h.pulangCepat) ket.push("Pulang cepat");
           if (h.absen?.catatan_admin) ket.push(`Koreksi admin: ${h.absen.catatan_admin}`);
+          const aktivitas = (h.aktivitas ?? [])
+            .map((a) => {
+              const rentang = `${a.nama_aktivitas} ${formatJam(a.jam_mulai)}-${a.jam_selesai ? formatJam(a.jam_selesai) : "…"}`;
+              return a.telat_kembali_menit > 0 ? `${rentang} (+${a.telat_kembali_menit}m)` : rentang;
+            })
+            .join("; ");
           return {
             tanggal: h.tanggal,
             status: h.status,
@@ -53,6 +60,7 @@ export function keRekapEkspor(bulan: string, namaToko: string, baris: BarisRekap
             jamPulang: h.absen?.jam_pulang ? formatJam(h.absen.jam_pulang) : "",
             telatMenit: h.absen?.telat_menit ?? 0,
             menitKerja: h.menitKerja,
+            aktivitas,
             keterangan: ket.join("; "),
           };
         }),

@@ -70,6 +70,36 @@ async function bersihkanTercatat(): Promise<number> {
   return total;
 }
 
+/** 1b) Foto yang tercatat di tabel attendance_activities. */
+async function bersihkanAktivitas(): Promise<number> {
+  let total = 0;
+  for (;;) {
+    const { data, error } = await db
+      .from("attendance_activities")
+      .select("id, foto_mulai, foto_selesai")
+      .lt("tanggal", batas)
+      .or("foto_mulai.not.is.null,foto_selesai.not.is.null")
+      .order("id")
+      .limit(500);
+    if (error) throw new Error(error.message);
+    if (!data || data.length === 0) break;
+
+    const paths = data.flatMap((r) => [r.foto_mulai, r.foto_selesai]).filter((p): p is string => !!p);
+    await hapusObjek(paths);
+    total += paths.length;
+    if (dryRun) {
+      console.log(`[dry-run] ${paths.length} foto dari ${data.length} baris aktivitas`);
+      break;
+    }
+    const { error: e2 } = await db
+      .from("attendance_activities")
+      .update({ foto_mulai: null, foto_selesai: null, foto_dihapus_at: new Date().toISOString() })
+      .in("id", data.map((r) => r.id));
+    if (e2) throw new Error(e2.message);
+  }
+  return total;
+}
+
 /**
  * 2) Sapu bersih objek "yatim" (mis. upload yang gagal dicatat) berdasarkan
  *    tanggal di nama file: <user_id>/<YYYY-MM-DD>_<jenis>_<acak>.jpg
@@ -100,7 +130,7 @@ async function bersihkanYatim(): Promise<number> {
 
 async function main() {
   console.log(`Retensi foto: hapus foto sebelum ${batas} (${hari} hari)${dryRun ? " [DRY RUN]" : ""}`);
-  const tercatat = await bersihkanTercatat();
+  const tercatat = (await bersihkanTercatat()) + (await bersihkanAktivitas());
   const yatim = await bersihkanYatim();
   console.log(`Selesai: ${tercatat} foto tercatat + ${yatim} foto yatim ${dryRun ? "akan" : ""} dihapus.`);
 }

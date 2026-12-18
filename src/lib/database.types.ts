@@ -23,7 +23,19 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "attendance": {
+            "activity_types": {
+                  Row: {
+                    "aktif": boolean,"batas_menit": number,"created_at": string,"id": number,"jam_anjuran": string | null,"nama": string,"updated_at": string,"urutan": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aktif"?: boolean,"batas_menit"?: number,"created_at"?: string,"id"?: never,"jam_anjuran"?: string | null,"nama": string,"updated_at"?: string,"urutan"?: number
+                  }
+                  Update: {
+                    "aktif"?: boolean,"batas_menit"?: number,"created_at"?: string,"id"?: never,"jam_anjuran"?: string | null,"nama"?: string,"updated_at"?: string,"urutan"?: number
+                  }
+                  Relationships: []
+                },"attendance": {
                   Row: {
                     "catatan_admin": string | null,"created_at": string,"diubah_at": string | null,"diubah_oleh": string | null,"foto_dihapus_at": string | null,"foto_masuk": string | null,"foto_pulang": string | null,"id": number,"jadwal_masuk": string,"jadwal_pulang": string,"jam_masuk": string | null,"jam_pulang": string | null,"shift_id": number | null,"status": Database["public"]['Enums']["status_absen"] | null,"tanggal": string,"telat_menit": number,"toleransi_menit": number,"user_id": string,"via_tablet_masuk": boolean,"via_tablet_pulang": boolean
                   }
@@ -49,6 +61,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "attendance_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attendance_activities": {
+                  Row: {
+                    "activity_type_id": number | null,"attendance_id": number,"batas_menit": number,"created_at": string,"durasi_menit": number | null,"foto_dihapus_at": string | null,"foto_mulai": string | null,"foto_selesai": string | null,"id": number,"jam_mulai": string,"jam_selesai": string | null,"nama_aktivitas": string,"tanggal": string,"telat_kembali_menit": number,"user_id": string,"via_tablet_mulai": boolean,"via_tablet_selesai": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_type_id"?: number | null,"attendance_id": number,"batas_menit": number,"created_at"?: string,"durasi_menit"?: number | null,"foto_dihapus_at"?: string | null,"foto_mulai"?: string | null,"foto_selesai"?: string | null,"id"?: never,"jam_mulai": string,"jam_selesai"?: string | null,"nama_aktivitas": string,"tanggal": string,"telat_kembali_menit"?: number,"user_id": string,"via_tablet_mulai"?: boolean,"via_tablet_selesai"?: boolean
+                  }
+                  Update: {
+                    "activity_type_id"?: number | null,"attendance_id"?: number,"batas_menit"?: number,"created_at"?: string,"durasi_menit"?: number | null,"foto_dihapus_at"?: string | null,"foto_mulai"?: string | null,"foto_selesai"?: string | null,"id"?: never,"jam_mulai"?: string,"jam_selesai"?: string | null,"nama_aktivitas"?: string,"tanggal"?: string,"telat_kembali_menit"?: number,"user_id"?: string,"via_tablet_mulai"?: boolean,"via_tablet_selesai"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_activities_activity_type_id_fkey"
+      columns: ["activity_type_id"]
+isOneToOne: false
+      referencedRelation: "activity_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_activities_attendance_id_fkey"
+      columns: ["attendance_id"]
+isOneToOne: false
+      referencedRelation: "attendance"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_activities_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -204,6 +248,33 @@ isOneToOne: false
             "atur_pin_admin":
 { Args: { "p_pin": string,"p_user_id": string }; Returns: undefined
                            },
+"catat_aktivitas": {
+  Args: { "p_aksi": string,"p_activity_type_id"?: number | null,"p_dry_run"?: boolean,"p_foto"?: string,"p_user_id": string }; Returns: {
+    "activity_type_id": number | null,
+    "attendance_id": number,
+    "batas_menit": number,
+    "created_at": string,
+    "durasi_menit": number | null,
+    "foto_dihapus_at": string | null,
+    "foto_mulai": string | null,
+    "foto_selesai": string | null,
+    "id": number,
+    "jam_mulai": string,
+    "jam_selesai": string | null,
+    "nama_aktivitas": string,
+    "tanggal": string,
+    "telat_kembali_menit": number,
+    "user_id": string,
+    "via_tablet_mulai": boolean,
+    "via_tablet_selesai": boolean
+  }
+  SetofOptions: {
+    from: "*"
+    to: "attendance_activities"
+    isOneToOne: true
+    isSetofReturn: false
+  }
+},
 "catat_absen":
 { Args: { "p_dry_run"?: boolean,"p_foto": string,"p_jenis": string,"p_user_id": string }; Returns: {
               "catatan_admin": string | null,

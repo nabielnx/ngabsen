@@ -15,6 +15,9 @@ const KODE_ERROR: Record<string, { pesan: string; http: number }> = {
   JAM_MASUK_WAJIB: { pesan: "Isi jam masuk.", http: 400 },
   BUKAN_ADMIN: { pesan: "Hanya admin yang boleh mengoreksi.", http: 403 },
   PENGAJUAN_TUMPANG_TINDIH: { pesan: "Sudah ada pengajuan/libur pada tanggal tersebut.", http: 409 },
+  MASIH_DALAM_AKTIVITAS: { pesan: "Selesaikan aktivitas yang sedang berjalan dulu (Kembali Kerja).", http: 409 },
+  TIDAK_ADA_AKTIVITAS_AKTIF: { pesan: "Tidak ada aktivitas yang sedang berjalan.", http: 409 },
+  AKTIVITAS_TIDAK_VALID: { pesan: "Jenis aktivitas tidak ditemukan atau nonaktif.", http: 400 },
 };
 
 type ErrorDb = { message: string; details?: string | null };
