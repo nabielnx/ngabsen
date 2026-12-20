@@ -23,15 +23,18 @@ export default async function AdminLiburPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <h1 className="text-xl font-bold">Libur</h1>
 
       {menunggu && menunggu.length > 0 && (
-        <section className="flex flex-col gap-3 rounded-xl border-[1.5px] border-primary bg-secondary p-4">
-          <h2 className="font-bold">Menunggu persetujuan ({menunggu.length})</h2>
-          <ul className="divide-y-[1.5px] divide-border">
+        <section className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2 border-b-[1.5px] pb-2">
+            <h2 className="font-bold">Menunggu persetujuan</h2>
+            <span className="text-sm font-semibold tabular-nums text-telat">{menunggu.length}</span>
+          </div>
+          <ul className="divide-y divide-border">
             {menunggu.map((p) => (
-              <li key={p.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+              <li key={p.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="font-semibold">{p.profil?.nama} · {formatRentangTanggal(p.tanggal_mulai, p.tanggal_selesai)}</p>
                   <p className="text-sm text-muted-foreground">{p.alasan}</p>
@@ -47,19 +50,20 @@ export default async function AdminLiburPage() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-6 md:grid-cols-2">
         <section className="flex flex-col gap-3">
           <DialogLiburToko hariIni={hariIni} />
-          <div className="overflow-hidden rounded-xl border-[1.5px] border-border">
-            <h2 className="border-b-[1.5px] border-border bg-secondary px-4 py-2.5 text-sm font-bold">
-              Libur toko ({liburToko?.length ?? 0})
-            </h2>
+          <div>
+            <div className="flex items-baseline justify-between gap-2 border-b-[1.5px] pb-2">
+              <h2 className="font-bold">Libur toko</h2>
+              <span className="text-sm font-semibold tabular-nums">{liburToko?.length ?? 0}</span>
+            </div>
             {!liburToko || liburToko.length === 0 ? (
-              <p className="p-4 text-sm text-muted-foreground">Belum ada jadwal libur toko.</p>
+              <p className="py-3 text-sm text-muted-foreground">Belum ada jadwal libur toko.</p>
             ) : (
-              <ul className="divide-y-[1.5px] divide-border text-sm md:text-base">
+              <ul className="divide-y divide-border text-sm md:max-h-[65dvh] md:overflow-y-auto md:pr-2 md:text-base">
                 {liburToko.map((l) => (
-                  <li key={l.tanggal} className={`flex items-center justify-between gap-2 px-4 py-3 ${l.tanggal < hariIni ? "text-muted-foreground" : ""}`}>
+                  <li key={l.tanggal} className={`flex items-center justify-between gap-2 py-3 ${l.tanggal < hariIni ? "text-muted-foreground" : ""}`}>
                     <div className="min-w-0">
                       <p className="font-semibold">{formatRentangTanggal(l.tanggal, l.tanggal)}</p>
                       <p className="truncate text-muted-foreground">{l.keterangan}</p>
@@ -79,16 +83,17 @@ export default async function AdminLiburPage() {
 
         <section className="flex flex-col gap-3">
           <DialogLiburKaryawan hariIni={hariIni} karyawan={karyawan ?? []} />
-          <div className="overflow-hidden rounded-xl border-[1.5px] border-border">
-            <h2 className="border-b-[1.5px] border-border bg-secondary px-4 py-2.5 text-sm font-bold">
-              Riwayat libur karyawan ({riwayat?.length ?? 0})
-            </h2>
+          <div>
+            <div className="flex items-baseline justify-between gap-2 border-b-[1.5px] pb-2">
+              <h2 className="font-bold">Riwayat libur karyawan</h2>
+              <span className="text-sm font-semibold tabular-nums">{riwayat?.length ?? 0}</span>
+            </div>
             {!riwayat || riwayat.length === 0 ? (
-              <p className="p-4 text-sm text-muted-foreground">Belum ada riwayat libur karyawan.</p>
+              <p className="py-3 text-sm text-muted-foreground">Belum ada riwayat libur karyawan.</p>
             ) : (
-              <ul className="divide-y-[1.5px] divide-border text-sm md:text-base">
+              <ul className="divide-y divide-border text-sm md:max-h-[65dvh] md:overflow-y-auto md:pr-2 md:text-base">
                 {riwayat.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-2 px-4 py-3">
+                  <li key={p.id} className="flex items-center justify-between gap-2 py-3">
                     <div className="min-w-0">
                       <p className="font-semibold">{p.profil?.nama} · {formatRentangTanggal(p.tanggal_mulai, p.tanggal_selesai)}</p>
                       <p className="truncate text-muted-foreground">{p.alasan}{p.catatan_admin && ` · ${p.catatan_admin}`}</p>
