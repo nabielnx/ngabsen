@@ -215,12 +215,6 @@ export function AbsenPanel({ jamMasuk, jamPulang, jenisAktivitas, aktivitasHariI
         </div>
       )}
 
-      {!jamPulang && (
-        <p className="text-center text-sm text-muted-foreground">
-          Selfie diambil langsung di area toko.
-        </p>
-      )}
-
       {sudahSelesai.length > 0 && (
         <section className="mt-2">
           <h2 className="mb-1 text-sm font-semibold text-muted-foreground">Aktivitas hari ini</h2>
