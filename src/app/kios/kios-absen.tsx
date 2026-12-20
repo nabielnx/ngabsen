@@ -219,32 +219,33 @@ export function KiosAbsen({
           {menuKaryawan && (
             <div className="flex flex-col gap-3">
               {jenisAktivitas.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
+                <ul className="divide-y divide-border">
                   {jenisAktivitas.map((item) => {
                     const adalahShift = /shift\s*[12]/i.test(item.nama);
                     const nonaktif = Boolean(menuKaryawan.shiftTerpilih && adalahShift);
                     return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        disabled={nonaktif}
-                        onClick={() => {
-                          const k = menuKaryawan;
-                          setMenuKaryawan(null);
-                          setPilih({ k, mode: "mulai", item });
-                        }}
-                        className="flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-55 disabled:hover:bg-muted/50"
-                      >
-                        <span className="text-sm font-semibold">{item.nama}</span>
-                        <span className="text-xs tabular-nums text-muted-foreground">
-                          {nonaktif
-                            ? `Sudah pilih ${menuKaryawan.shiftTerpilih}`
-                            : `${item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}maks ${item.batas_menit} mnt`}
-                        </span>
-                      </button>
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          disabled={nonaktif}
+                          onClick={() => {
+                            const k = menuKaryawan;
+                            setMenuKaryawan(null);
+                            setPilih({ k, mode: "mulai", item });
+                          }}
+                          className="flex min-h-14 w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent"
+                        >
+                          <span className="font-semibold">{item.nama}</span>
+                          <span className="text-right text-xs tabular-nums text-muted-foreground">
+                            {nonaktif
+                              ? `Sudah pilih ${menuKaryawan.shiftTerpilih}`
+                              : `${item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}maks ${item.batas_menit} mnt`}
+                          </span>
+                        </button>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
               <Button
                 onClick={() => {

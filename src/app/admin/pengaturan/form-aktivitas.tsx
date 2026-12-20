@@ -1,92 +1,139 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { PesanForm, useAksiForm } from "@/components/form";
 import type { JenisAktivitas } from "@/lib/data";
 import { simpanAktivitas, tambahAktivitas } from "./actions";
+
+/** Input tanpa bingkai: garis bawah muncul saat hover/fokus, jadi daftar terbaca sebagai teks. */
+const INPUT_DATAR =
+  "w-full min-w-0 border-0 border-b border-transparent bg-transparent px-0 py-1.5 outline-none transition-colors hover:border-border focus:border-foreground";
 
 function BarisAktivitas({ item }: { item: JenisAktivitas }) {
   const [state, action, pending] = useAksiForm(simpanAktivitas);
   const [aktif, setAktif] = useState(item.aktif);
 
   return (
-    <form action={action} className="flex flex-col gap-2 rounded-xl border p-3">
-      <input type="hidden" name="id" value={item.id} />
-      <input type="hidden" name="aktif" value={aktif ? "true" : "false"} />
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-end">
-        <div className="sm:col-span-5">
-          <Label htmlFor={`nama-${item.id}`} className="text-xs text-muted-foreground">Nama</Label>
-          <Input id={`nama-${item.id}`} name="nama" required defaultValue={item.nama} />
-        </div>
-        <div className="sm:col-span-4">
-          <Label htmlFor={`jam-${item.id}`} className="text-xs text-muted-foreground">Jam anjuran</Label>
-          <Input id={`jam-${item.id}`} name="jam_anjuran" placeholder="12:00 - 13:00" defaultValue={item.jam_anjuran ?? ""} />
-        </div>
-        <div className="sm:col-span-3">
-          <Label htmlFor={`batas-${item.id}`} className="text-xs text-muted-foreground">Batas (mnt)</Label>
-          <Input id={`batas-${item.id}`} name="batas_menit" type="number" min={1} max={240} required defaultValue={item.batas_menit} />
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <button
-          type="button"
-          onClick={() => setAktif((v) => !v)}
-          className={`text-xs font-semibold ${aktif ? "text-masuk" : "text-muted-foreground"}`}
-        >
-          {aktif ? "Aktif" : "Nonaktif"} (klik ubah)
-        </button>
-        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+    <li className="py-3.5">
+      <form action={action} className="flex flex-wrap items-end gap-x-4 gap-y-1 sm:flex-nowrap">
+        <input type="hidden" name="id" value={item.id} />
+        <input type="hidden" name="aktif" value={aktif ? "true" : "false"} />
+
+        <input
+          name="nama"
+          required
+          defaultValue={item.nama}
+          aria-label="Nama aktivitas"
+          className={`${INPUT_DATAR} basis-full font-semibold sm:basis-auto sm:flex-1 ${aktif ? "" : "text-muted-foreground"}`}
+        />
+        <input
+          name="jam_anjuran"
+          defaultValue={item.jam_anjuran ?? ""}
+          placeholder="Jam anjuran"
+          aria-label="Jam anjuran"
+          className={`${INPUT_DATAR} flex-1 text-sm tabular-nums sm:w-32 sm:flex-none`}
+        />
+        <label className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
+          <input
+            name="batas_menit"
+            type="number"
+            min={1}
+            max={240}
+            required
+            defaultValue={item.batas_menit}
+            aria-label="Batas durasi dalam menit"
+            className={`${INPUT_DATAR} w-12 text-right tabular-nums text-foreground`}
+          />
+          mnt
+        </label>
+        <label className="flex shrink-0 items-center gap-1.5 text-sm">
+          <input
+            type="checkbox"
+            checked={aktif}
+            onChange={(e) => setAktif(e.target.checked)}
+            className="size-4 accent-foreground"
+          />
+          Aktif
+        </label>
+        <Button type="submit" size="sm" variant="ghost" disabled={pending} className="shrink-0">
           {pending ? "Menyimpan…" : "Simpan"}
         </Button>
-      </div>
+      </form>
       <PesanForm state={state} />
-    </form>
+    </li>
+  );
+}
+
+function TambahAktivitas() {
+  const [state, action, pending] = useAksiForm(tambahAktivitas);
+  const [buka, setBuka] = useState(false);
+
+  if (!buka) {
+    return (
+      <Button type="button" variant="ghost" size="sm" onClick={() => setBuka(true)} className="self-start">
+        Tambah aktivitas
+      </Button>
+    );
+  }
+
+  return (
+    <div className="pt-1">
+      <form action={action} className="flex flex-wrap items-end gap-x-4 gap-y-1 sm:flex-nowrap">
+        <input
+          name="nama"
+          required
+          autoFocus
+          placeholder="Nama aktivitas"
+          aria-label="Nama aktivitas baru"
+          className={`${INPUT_DATAR} basis-full border-border font-semibold sm:basis-auto sm:flex-1`}
+        />
+        <input
+          name="jam_anjuran"
+          placeholder="Jam anjuran"
+          aria-label="Jam anjuran"
+          className={`${INPUT_DATAR} flex-1 border-border text-sm sm:w-32 sm:flex-none`}
+        />
+        <label className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
+          <input
+            name="batas_menit"
+            type="number"
+            min={1}
+            max={240}
+            required
+            defaultValue={20}
+            aria-label="Batas durasi dalam menit"
+            className={`${INPUT_DATAR} w-12 border-border text-right tabular-nums text-foreground`}
+          />
+          mnt
+        </label>
+        <Button type="submit" size="sm" disabled={pending} className="shrink-0">
+          {pending ? "Menambah…" : "Tambah"}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setBuka(false)} className="shrink-0">
+          Batal
+        </Button>
+      </form>
+      <PesanForm state={state} />
+    </div>
   );
 }
 
 export function FormAktivitas({ items }: { items: JenisAktivitas[] }) {
-  const [stateTambah, actionTambah, pendingTambah] = useAksiForm(tambahAktivitas);
-  const [bukaTambah, setBukaTambah] = useState(false);
-
   return (
-    <section className="flex flex-col gap-3 border-t-[1.5px] border-border pt-6">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="font-bold">Aktivitas tengah hari</h2>
-          <p className="text-sm text-muted-foreground">Pilihan absen keluar-masuk selain Masuk dan Pulang.</p>
-        </div>
-        <Button type="button" size="sm" variant="outline" onClick={() => setBukaTambah((v) => !v)}>
-          <Plus className="size-4" aria-hidden="true" />
-          Tambah
-        </Button>
+    <section className="flex flex-col gap-2 border-t-[1.5px] border-border pt-6">
+      <div>
+        <h2 className="font-bold">Aktivitas tengah hari</h2>
+        <p className="text-sm text-muted-foreground">
+          Pilihan keluar sebentar selain Masuk dan Pulang. Batas durasi dipakai untuk menandai telat kembali.
+        </p>
       </div>
-
-      {bukaTambah && (
-        <form action={actionTambah} className="flex flex-col gap-2 rounded-xl border border-dashed p-3">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-            <Input name="nama" required placeholder="Nama aktivitas" className="sm:col-span-5" />
-            <Input name="jam_anjuran" placeholder="Jam anjuran (opsional)" className="sm:col-span-4" />
-            <Input name="batas_menit" type="number" min={1} max={240} required defaultValue={20} placeholder="Menit" className="sm:col-span-3" />
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button type="button" size="sm" variant="ghost" onClick={() => setBukaTambah(false)}>Batal</Button>
-            <Button type="submit" size="sm" disabled={pendingTambah}>
-              {pendingTambah ? "Menambah…" : "Tambah aktivitas"}
-            </Button>
-          </div>
-          <PesanForm state={stateTambah} />
-        </form>
-      )}
-
-      <div className="flex flex-col gap-2.5">
+      <ul className="divide-y divide-border">
         {items.map((item) => (
           <BarisAktivitas key={item.id} item={item} />
         ))}
-      </div>
+      </ul>
+      <TambahAktivitas />
     </section>
   );
 }

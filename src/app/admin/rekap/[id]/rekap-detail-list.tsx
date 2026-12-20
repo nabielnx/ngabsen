@@ -133,12 +133,12 @@ export function RekapDetailList({
                     )}
                   </div>
                   {(h.aktivitas ?? []).length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <ul className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
                       {(h.aktivitas ?? []).map((act) => (
-                        <span key={act.id} className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-0.5 text-xs">
-                          <span className="font-medium">{act.nama_aktivitas}</span>
-                          <span className="tabular-nums text-muted-foreground">
-                            {formatJam(act.jam_mulai)}-{act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
+                        <li key={act.id} className="flex flex-wrap items-center gap-x-2">
+                          <span className="font-medium text-foreground">{act.nama_aktivitas}</span>
+                          <span className="tabular-nums">
+                            {formatJam(act.jam_mulai)} - {act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
                           </span>
                           {act.telat_kembali_menit > 0 && (
                             <span className="font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
@@ -147,9 +147,9 @@ export function RekapDetailList({
                           {act.jam_selesai && (
                             <FotoAbsen path={act.foto_selesai ?? null} label={`Kembali ${act.nama_aktivitas}`} nama={nama} jam={formatJam(act.jam_selesai)} viaTablet={act.via_tablet_selesai} />
                           )}
-                        </span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
                 </div>
                 {h.status !== "nonaktif" && (

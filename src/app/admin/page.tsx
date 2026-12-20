@@ -58,30 +58,29 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
         ]}
       />
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Kelompok istirahat">
+      <section className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 sm:divide-x-[1.5px]" aria-label="Kelompok istirahat">
         {[
           { judul: "Istirahat Shift 1", jam: "12:00 - 13:00", daftar: shift1 },
           { judul: "Istirahat Shift 2", jam: "13:00 - 14:00", daftar: shift2 },
-        ].map((g) => (
-          <div key={g.judul} className="rounded-xl border p-3.5">
-            <div className="mb-2 flex items-baseline justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-bold">{g.judul}</h2>
-                <p className="text-xs text-muted-foreground">{g.jam}</p>
-              </div>
-              <span className="text-xs font-semibold tabular-nums text-muted-foreground">{g.daftar.length} orang</span>
+        ].map((g, i) => (
+          <div key={g.judul} className={i === 1 ? "sm:pl-8" : undefined}>
+            <div className="mb-1.5 flex items-baseline justify-between gap-2">
+              <h2 className="font-bold">
+                {g.judul} <span className="text-sm font-normal text-muted-foreground tabular-nums">{g.jam}</span>
+              </h2>
+              <span className="text-sm font-semibold tabular-nums">{g.daftar.length}</span>
             </div>
             {g.daftar.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Belum ada yang pilih.</p>
+              <p className="text-sm text-muted-foreground">Belum ada yang pilih.</p>
             ) : (
-              <ul className="flex flex-col gap-1.5 text-sm">
+              <ul className="flex flex-col gap-1 text-sm">
                 {g.daftar.map(({ nama, act }) => (
-                  <li key={act.id} className="flex items-center justify-between gap-2">
+                  <li key={act.id} className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-medium">{nama}</span>
-                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {formatJam(act.jam_mulai)}-{act.jam_selesai ? formatJam(act.jam_selesai) : "sedang keluar"}
+                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                      {formatJam(act.jam_mulai)} - {act.jam_selesai ? formatJam(act.jam_selesai) : "sedang keluar"}
                       {act.telat_kembali_menit > 0 && (
-                        <span className="ml-1 font-semibold text-alpa">+{act.telat_kembali_menit}m</span>
+                        <span className="ml-1 font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
                       )}
                     </span>
                   </li>
@@ -121,14 +120,14 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
                 <KoreksiDialog userId={profil.id} nama={profil.nama} tanggal={tanggal} jamMasuk={a?.jam_masuk} jamPulang={a?.jam_pulang} />
               </div>
               {aktivitas.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 pl-12 md:pl-16">
+                <ul className="flex flex-col gap-0.5 pl-12 text-sm text-muted-foreground md:pl-16">
                   {aktivitas.map((act) => (
-                    <div key={act.id} className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs md:text-sm">
-                      <span className={act.jam_selesai ? "font-medium" : "font-semibold text-amber-800"}>
+                    <li key={act.id} className="flex flex-wrap items-center gap-x-2">
+                      <span className={act.jam_selesai ? "font-medium text-foreground" : "font-semibold text-telat"}>
                         {act.jam_selesai ? act.nama_aktivitas : `Sedang ${act.nama_aktivitas}`}
                       </span>
-                      <span className="tabular-nums text-muted-foreground">
-                        {formatJam(act.jam_mulai)}-{act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
+                      <span className="tabular-nums">
+                        {formatJam(act.jam_mulai)} - {act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
                       </span>
                       {act.telat_kembali_menit > 0 && (
                         <span className="font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
@@ -137,9 +136,9 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
                       {act.jam_selesai && (
                         <FotoAbsen path={act.foto_selesai ?? null} label={`Kembali ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_selesai)} viaTablet={act.via_tablet_selesai} />
                       )}
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </li>
           );

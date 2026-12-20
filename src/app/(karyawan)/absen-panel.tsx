@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, LogIn, LogOut, RotateCcw, TriangleAlert } from "lucide-react";
+import { CheckCircle2, LogIn, LogOut, RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { KameraSelfie } from "@/components/kamera-selfie";
 import { pesanDari } from "@/lib/form";
@@ -148,15 +148,12 @@ export function AbsenPanel({ jamMasuk, jamPulang, jenisAktivitas, aktivitasHariI
       ) : !jamPulang ? (
         <>
           {sedangAktif ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-bold text-amber-950">Sedang {sedangAktif.nama_aktivitas}</p>
-                  <p className="text-sm tabular-nums text-amber-800">
-                    Mulai {formatJam(sedangAktif.jam_mulai)} · batas {sedangAktif.batas_menit} mnt
-                  </p>
-                </div>
-                <Clock className="size-5 shrink-0 text-amber-700" aria-hidden="true" />
+            <div className="flex flex-col gap-3">
+              <div>
+                <p className="text-lg font-bold">Sedang {sedangAktif.nama_aktivitas}</p>
+                <p className="text-sm tabular-nums text-muted-foreground">
+                  Mulai {formatJam(sedangAktif.jam_mulai)} · batas {sedangAktif.batas_menit} mnt
+                </p>
               </div>
               <Button
                 onClick={() => bukaKamera({ mode: "selesai", item: sedangAktif })}
@@ -168,32 +165,31 @@ export function AbsenPanel({ jamMasuk, jamPulang, jenisAktivitas, aktivitasHariI
             </div>
           ) : (
             jenisAktivitas.length > 0 && (
-              <section className="flex flex-col gap-2">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Aktivitas Tengah Hari
-                </p>
-                <div className="grid grid-cols-2 gap-2">
+              <section>
+                <h2 className="mb-1 text-sm font-semibold text-muted-foreground">Keluar sebentar</h2>
+                <ul className="divide-y divide-border">
                   {jenisAktivitas.map((item) => {
                     const adalahShift = /shift\s*[12]/i.test(item.nama);
                     const nonaktif = Boolean(shiftTerpilih && adalahShift);
                     return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        disabled={nonaktif}
-                        onClick={() => bukaKamera({ mode: "mulai", item })}
-                        className="flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-55 disabled:hover:bg-muted/50"
-                      >
-                        <span className="text-sm font-semibold">{item.nama}</span>
-                        <span className="text-xs tabular-nums text-muted-foreground">
-                          {nonaktif
-                            ? `Sudah pilih ${shiftTerpilih?.nama_aktivitas}`
-                            : `${item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}maks ${item.batas_menit} mnt`}
-                        </span>
-                      </button>
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          disabled={nonaktif}
+                          onClick={() => bukaKamera({ mode: "mulai", item })}
+                          className="flex min-h-14 w-full items-center justify-between gap-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          <span className="font-semibold">{item.nama}</span>
+                          <span className="text-right text-xs tabular-nums text-muted-foreground">
+                            {nonaktif
+                              ? `Sudah pilih ${shiftTerpilih?.nama_aktivitas}`
+                              : `${item.jam_anjuran ? `${item.jam_anjuran} · ` : ""}maks ${item.batas_menit} mnt`}
+                          </span>
+                        </button>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               </section>
             )
           )}
@@ -226,11 +222,9 @@ export function AbsenPanel({ jamMasuk, jamPulang, jenisAktivitas, aktivitasHariI
       )}
 
       {sudahSelesai.length > 0 && (
-        <section className="mt-2 border-t pt-3">
-          <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Aktivitas Hari Ini
-          </p>
-          <ul className="flex flex-col divide-y text-sm">
+        <section className="mt-2">
+          <h2 className="mb-1 text-sm font-semibold text-muted-foreground">Aktivitas hari ini</h2>
+          <ul className="flex flex-col divide-y divide-border text-sm">
             {sudahSelesai.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-2 py-2">
                 <span className="font-medium">{a.nama_aktivitas}</span>
