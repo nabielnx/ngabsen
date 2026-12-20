@@ -122,12 +122,7 @@ function TambahAktivitas() {
 export function FormAktivitas({ items }: { items: JenisAktivitas[] }) {
   return (
     <section className="flex flex-col gap-2 border-t-[1.5px] border-border pt-6">
-      <div>
-        <h2 className="font-bold">Aktivitas tengah hari</h2>
-        <p className="text-sm text-muted-foreground">
-          Pilihan keluar sebentar selain Masuk dan Pulang. Batas durasi dipakai untuk menandai telat kembali.
-        </p>
-      </div>
+      <h2 className="font-bold">Aktivitas tengah hari</h2>
       <ul className="divide-y divide-border">
         {items.map((item) => (
           <BarisAktivitas key={item.id} item={item} />

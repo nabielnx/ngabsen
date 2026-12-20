@@ -23,10 +23,7 @@ export default async function PengaturanPage() {
       <h1 className="text-xl font-bold">Pengaturan</h1>
 
       <section className="flex flex-col gap-3 border-b-[1.5px] border-border pb-6">
-        <div>
-          <h2 className="font-bold">Foto profil toko</h2>
-          <p className="text-sm text-muted-foreground">Ditampilkan di tengah halaman login.</p>
-        </div>
+        <h2 className="font-bold">Foto profil toko</h2>
         <UploadFotoProfil target="toko" nama={p.nama_toko} foto={p.foto_toko} />
       </section>
 

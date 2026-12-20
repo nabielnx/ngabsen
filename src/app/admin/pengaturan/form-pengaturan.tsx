@@ -28,10 +28,7 @@ export function FormPengaturan(awal: Props) {
 
   return (
     <form action={action} className="flex flex-col gap-3">
-      <div>
-        <h2 className="font-bold">Toko dan jam kerja</h2>
-        <p className="text-sm text-muted-foreground">Jam dalam WIB. Toleransi dihitung dari jam masuk.</p>
-      </div>
+      <h2 className="font-bold">Toko dan jam kerja</h2>
       <div className="divide-y divide-border">
         <Baris label="Nama toko">
           <input name="nama_toko" required defaultValue={awal.nama_toko} className={`${INPUT_DATAR} max-w-56 text-right`} />

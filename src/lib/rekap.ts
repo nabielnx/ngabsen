@@ -27,9 +27,9 @@ export type StatusHari =
 export const LABEL_STATUS: Record<StatusHari, string> = {
   tepat_waktu: "Tepat waktu",
   telat: "Telat",
-  alpa: "Alpa",
+  alpa: "Tanpa keterangan",
   libur_toko: "Libur toko",
-  libur: "Libur (disetujui)",
+  libur: "Izin",
   belum_absen: "Belum absen",
   belum_mulai: "Belum bekerja",
   nonaktif: "Nonaktif",

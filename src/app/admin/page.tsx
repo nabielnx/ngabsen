@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Avatar } from "@/components/avatar";
 import { buttonVariants } from "@/components/ui/button";
-import { FotoAbsen } from "@/components/foto-absen";
 import { KartuStat } from "@/components/kartu-stat";
 import { PilihTanggal } from "@/components/pilih-tanggal";
-import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import { ambilRekap } from "@/lib/data";
-import { formatRentangJam, type StatusHari } from "@/lib/rekap";
-import { formatJam, tambahHari, tanggalDariParam } from "@/lib/waktu";
-import { KoreksiDialog } from "./koreksi-dialog";
+import type { StatusHari } from "@/lib/rekap";
+import { tambahHari, tanggalDariParam } from "@/lib/waktu";
+import { BarisKaryawan } from "./baris-karyawan";
 
 export const metadata = { title: "Hari ini · Admin" };
+
+const POLA_SHIFT1 = /shift\s*1/i;
+const POLA_SHIFT2 = /shift\s*2/i;
 
 export default async function AdminHarianPage({ searchParams }: PageProps<"/admin">) {
   const { tanggal, hariIni } = tanggalDariParam((await searchParams).tanggal);
@@ -26,13 +26,20 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
 
   const hitung = (...status: StatusHari[]) => data.filter((b) => status.includes(b.h.status)).length;
 
-  const kelompokShift = (pola: RegExp) =>
-    data.flatMap((b) => {
-      const act = (b.h.aktivitas ?? []).find((a) => pola.test(a.nama_aktivitas));
-      return act ? [{ nama: b.profil.nama, act }] : [];
-    });
-  const shift1 = kelompokShift(/shift\s*1/i);
-  const shift2 = kelompokShift(/shift\s*2/i);
+  const adaIzin = (b: (typeof data)[number]) => b.h.status === "libur" || b.h.status === "libur_toko";
+  const izin = data.filter(adaIzin);
+  const bekerja = data.filter((b) => !adaIzin(b));
+  const pilihShift = (b: (typeof data)[number], pola: RegExp) =>
+    (b.h.aktivitas ?? []).some((a) => pola.test(a.nama_aktivitas));
+  const shift1 = bekerja.filter((b) => pilihShift(b, POLA_SHIFT1));
+  const shift2 = bekerja.filter((b) => !pilihShift(b, POLA_SHIFT1) && pilihShift(b, POLA_SHIFT2));
+  const lainnya = bekerja.filter((b) => !pilihShift(b, POLA_SHIFT1) && !pilihShift(b, POLA_SHIFT2));
+
+  const kolom = [
+    { kunci: "lainnya", judul: "Belum pilih shift", jam: null, daftar: lainnya },
+    { kunci: "shift1", judul: "Istirahat Shift 1", jam: "12:00 - 13:00", daftar: shift1 },
+    { kunci: "shift2", judul: "Istirahat Shift 2", jam: "13:00 - 14:00", daftar: shift2 },
+  ];
 
   return (
     <>
@@ -53,97 +60,57 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
         items={[
           { label: "Hadir", nilai: hitung("tepat_waktu", "telat"), warna: "text-masuk" },
           { label: "Telat", nilai: hitung("telat"), warna: "text-telat" },
-          { label: tanggal === hariIni ? "Belum" : "Alpa", nilai: hitung("alpa", "belum_absen"), warna: "text-alpa" },
-          { label: "Libur", nilai: hitung("libur", "libur_toko"), warna: "text-libur" },
+          { label: "Belum absen", nilai: hitung("alpa", "belum_absen"), warna: "text-alpa" },
+          { label: "Izin", nilai: hitung("libur", "libur_toko"), warna: "text-libur" },
         ]}
       />
 
-      <section className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 sm:divide-x-[1.5px]" aria-label="Kelompok istirahat">
-        {[
-          { judul: "Istirahat Shift 1", jam: "12:00 - 13:00", daftar: shift1 },
-          { judul: "Istirahat Shift 2", jam: "13:00 - 14:00", daftar: shift2 },
-        ].map((g, i) => (
-          <div key={g.judul} className={i === 1 ? "sm:pl-8" : undefined}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-2">
-              <h2 className="font-bold">
-                {g.judul} <span className="text-sm font-normal text-muted-foreground tabular-nums">{g.jam}</span>
-              </h2>
-              <span className="text-sm font-semibold tabular-nums">{g.daftar.length}</span>
-            </div>
-            {g.daftar.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Belum ada yang pilih.</p>
-            ) : (
-              <ul className="flex flex-col gap-1 text-sm">
-                {g.daftar.map(({ nama, act }) => (
-                  <li key={act.id} className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-medium">{nama}</span>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">
-                      {formatJam(act.jam_mulai)} - {act.jam_selesai ? formatJam(act.jam_selesai) : "sedang keluar"}
-                      {act.telat_kembali_menit > 0 && (
-                        <span className="ml-1 font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
-                      )}
-                    </span>
-                  </li>
+      {data.length === 0 ? (
+        <p className="py-3 text-sm text-muted-foreground">
+          Belum ada karyawan. <Link href="/admin/karyawan" className="underline">Tambah karyawan</Link>
+        </p>
+      ) : (
+        <div className="flex flex-col gap-8">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-3 md:divide-x-[1.5px]">
+            {kolom.map((k, i) => (
+              <section key={k.kunci} aria-label={k.judul} className={i > 0 ? "md:pl-6" : undefined}>
+                <div className="flex items-baseline justify-between gap-2 border-b-[1.5px] pb-2">
+                  <h2 className="font-bold">{k.judul}</h2>
+                  <span className="text-sm tabular-nums text-muted-foreground">
+                    {k.jam && <>{k.jam} · </>}
+                    <span className="font-semibold text-foreground">{k.daftar.length}</span>
+                  </span>
+                </div>
+                {k.daftar.length === 0 ? (
+                  <p className="py-3 text-sm text-muted-foreground">
+                    {k.kunci === "lainnya" ? "Semua sudah pilih shift." : "Belum ada yang pilih."}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {k.daftar.map(({ profil, h }) => (
+                      <BarisKaryawan key={profil.id} profil={profil} h={h} tanggal={tanggal} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
+
+          {izin.length > 0 && (
+            <section aria-label="Izin dan libur">
+              <div className="flex items-baseline justify-between gap-2 border-b-[1.5px] pb-2">
+                <h2 className="font-bold">Izin dan libur</h2>
+                <span className="text-sm font-semibold tabular-nums">{izin.length}</span>
+              </div>
+              <ul className="grid grid-cols-1 gap-x-6 divide-y divide-border md:grid-cols-3 md:divide-y-0">
+                {izin.map(({ profil, h }) => (
+                  <BarisKaryawan key={profil.id} profil={profil} h={h} tanggal={tanggal} />
                 ))}
               </ul>
-            )}
-          </div>
-        ))}
-      </section>
-
-      <ul className="flex flex-col divide-y-[1.5px]">
-        {data.length === 0 && (
-          <li className="py-3 text-sm text-muted-foreground">
-            Belum ada karyawan. <Link href="/admin/karyawan" className="underline">Tambah karyawan</Link>
-          </li>
-        )}
-        {data.map(({ profil, h }) => {
-          const a = h.absen;
-          const aktivitas = h.aktivitas ?? [];
-          return (
-            <li key={profil.id} className="flex flex-col gap-2 py-3.5 md:py-4">
-              <div className="flex items-center gap-3 md:gap-4">
-                <Avatar nama={profil.nama} foto={profil.foto_profil} size="sm" className="md:size-12 md:text-sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-semibold md:text-lg">{profil.nama}</p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <StatusBadge status={h.status} telatMenit={a?.telat_menit} className="md:text-base" />
-                    {a && <span className="text-sm tabular-nums text-muted-foreground md:text-base">{formatRentangJam(h)}</span>}
-                    {h.pulangCepat && <span className="text-sm text-telat md:text-base">pulang cepat</span>}
-                    {(a?.via_tablet_masuk || a?.via_tablet_pulang) && <span className="text-sm text-libur md:text-base">via tablet</span>}
-                  </div>
-                  {a?.catatan_admin && <p className="text-sm text-muted-foreground md:text-base">Dikoreksi: {a.catatan_admin}</p>}
-                  {h.keterangan && <p className="text-sm text-muted-foreground md:text-base">{h.keterangan}</p>}
-                </div>
-                <FotoAbsen path={a?.foto_masuk ?? null} label="Masuk" nama={profil.nama} jam={a?.jam_masuk ? formatJam(a.jam_masuk) : null} viaTablet={a?.via_tablet_masuk} />
-                <FotoAbsen path={a?.foto_pulang ?? null} label="Pulang" nama={profil.nama} jam={a?.jam_pulang ? formatJam(a.jam_pulang) : null} viaTablet={a?.via_tablet_pulang} />
-                <KoreksiDialog userId={profil.id} nama={profil.nama} tanggal={tanggal} jamMasuk={a?.jam_masuk} jamPulang={a?.jam_pulang} />
-              </div>
-              {aktivitas.length > 0 && (
-                <ul className="flex flex-col gap-0.5 pl-12 text-sm text-muted-foreground md:pl-16">
-                  {aktivitas.map((act) => (
-                    <li key={act.id} className="flex flex-wrap items-center gap-x-2">
-                      <span className={act.jam_selesai ? "font-medium text-foreground" : "font-semibold text-telat"}>
-                        {act.jam_selesai ? act.nama_aktivitas : `Sedang ${act.nama_aktivitas}`}
-                      </span>
-                      <span className="tabular-nums">
-                        {formatJam(act.jam_mulai)} - {act.jam_selesai ? formatJam(act.jam_selesai) : "…"}
-                      </span>
-                      {act.telat_kembali_menit > 0 && (
-                        <span className="font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
-                      )}
-                      <FotoAbsen path={act.foto_mulai ?? null} label={`Mulai ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_mulai)} viaTablet={act.via_tablet_mulai} />
-                      {act.jam_selesai && (
-                        <FotoAbsen path={act.foto_selesai ?? null} label={`Kembali ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_selesai)} viaTablet={act.via_tablet_selesai} />
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+            </section>
+          )}
+        </div>
+      )}
     </>
   );
 }

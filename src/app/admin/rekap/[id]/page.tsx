@@ -39,9 +39,9 @@ export default async function RekapDetailPage({ params, searchParams }: PageProp
           <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm tabular-nums text-muted-foreground">
             <span className="font-semibold text-foreground">Hadir {r.hadir} hari</span>
             {r.telat > 0 && <span>Telat {r.telat}× ({formatDurasi(r.totalTelatMenit)})</span>}
-            {r.alpa > 0 && <span className="font-semibold text-alpa">Alpa {r.alpa} hari</span>}
+            {r.alpa > 0 && <span className="font-semibold text-alpa">Tanpa keterangan {r.alpa} hari</span>}
             {r.tidakAbsenPulang > 0 && <span className="font-semibold text-alpa">Lupa pulang {r.tidakAbsenPulang}×</span>}
-            {r.libur + r.liburToko > 0 && <span>Libur {r.libur + r.liburToko} hari</span>}
+            {r.libur + r.liburToko > 0 && <span>Izin {r.libur + r.liburToko} hari</span>}
             <span>Jam kerja {formatDurasi(r.totalMenitKerja)}</span>
           </p>
         </div>

@@ -79,7 +79,7 @@ export function RekapTabel({ bulan, baris }: { bulan: string; baris: BarisRekapR
             Semua <span className="tabular-nums text-muted-foreground">{baris.length}</span>
           </TabFilter>
           <TabFilter aktif={filter === "masalah"} onClick={() => ubahFilter("masalah")}>
-            Alpa / lupa pulang <span className="tabular-nums text-muted-foreground">{jumlahMasalah}</span>
+            Perlu dicek <span className="tabular-nums text-muted-foreground">{jumlahMasalah}</span>
           </TabFilter>
         </div>
 
@@ -100,7 +100,7 @@ export function RekapTabel({ bulan, baris }: { bulan: string; baris: BarisRekapR
         <div className="py-8 text-center">
           <p className="font-semibold">
             {filter === "masalah" && !cari
-              ? "Tidak ada alpa atau lupa pulang bulan ini."
+              ? "Tidak ada yang perlu dicek bulan ini."
               : "Nama karyawan tidak ditemukan."}
           </p>
           <Button
@@ -122,8 +122,7 @@ export function RekapTabel({ bulan, baris }: { bulan: string; baris: BarisRekapR
                 <tr className="border-b-[1.5px] border-foreground text-left text-sm font-bold text-muted-foreground">
                   <th scope="col" className="py-3 pr-4">Karyawan</th>
                   <th scope="col" className="px-4 py-3 text-right">Hadir</th>
-                  <th scope="col" className="px-4 py-3 text-right">Alpa</th>
-                  <th scope="col" className="px-4 py-3 text-right">Libur</th>
+                  <th scope="col" className="px-4 py-3 text-right">Izin</th>
                   <th scope="col" className="w-10 py-3"><span className="sr-only">Detail</span></th>
                 </tr>
               </thead>
@@ -141,8 +140,11 @@ export function RekapTabel({ bulan, baris }: { bulan: string; baris: BarisRekapR
                           {nama}
                         </Link>
                         {!aktif && <span className="ml-1.5 text-sm text-muted-foreground">(nonaktif)</span>}
-                        {(r.tidakAbsenPulang > 0 || r.pulangCepat > 0) && (
+                        {(r.tidakAbsenPulang > 0 || r.pulangCepat > 0 || r.alpa > 0) && (
                           <p className="mt-0.5 flex flex-wrap gap-x-2 text-sm">
+                            {r.alpa > 0 && (
+                              <span className="font-semibold text-alpa">Tanpa keterangan {r.alpa} hari</span>
+                            )}
                             {r.tidakAbsenPulang > 0 && (
                               <span className="font-semibold text-alpa">Lupa absen pulang {r.tidakAbsenPulang}×</span>
                             )}
@@ -154,9 +156,6 @@ export function RekapTabel({ bulan, baris }: { bulan: string; baris: BarisRekapR
                       </td>
                       <td className="px-4 py-3.5 text-right font-semibold tabular-nums">
                         {r.hadir} hari
-                      </td>
-                      <td className={cn("px-4 py-3.5 text-right tabular-nums", r.alpa > 0 ? "font-bold text-alpa" : "text-muted-foreground")}>
-                        {r.alpa > 0 ? `${r.alpa} hari` : "–"}
                       </td>
                       <td className={cn("px-4 py-3.5 text-right tabular-nums", totalLibur > 0 ? "text-foreground" : "text-muted-foreground")}>
                         {totalLibur > 0 ? `${totalLibur} hari` : "–"}
@@ -201,9 +200,9 @@ export function RekapTabel({ bulan, baris }: { bulan: string; baris: BarisRekapR
 
                     <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
                       {catatanKosong && <span>Hadir penuh</span>}
-                      {r.alpa > 0 && <span className="font-bold text-alpa">Alpa {r.alpa}</span>}
+                      {r.alpa > 0 && <span className="font-bold text-alpa">Tanpa keterangan {r.alpa}</span>}
                       {r.tidakAbsenPulang > 0 && <span className="font-bold text-alpa">Lupa pulang {r.tidakAbsenPulang}×</span>}
-                      {totalLibur > 0 && <span>Libur {totalLibur}</span>}
+                      {totalLibur > 0 && <span>Izin {totalLibur}</span>}
                       {r.pulangCepat > 0 && <span>Pulang cepat {r.pulangCepat}×</span>}
                     </p>
                   </Link>
