@@ -86,7 +86,7 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
                     {k.kunci === "lainnya" ? "Semua sudah pilih shift." : "Belum ada yang pilih."}
                   </p>
                 ) : (
-                  <ul className="divide-y divide-border">
+                  <ul className="divide-y divide-border md:max-h-[65dvh] md:overflow-y-auto md:pr-2">
                     {k.daftar.map(({ profil, h }) => (
                       <BarisKaryawan key={profil.id} profil={profil} h={h} tanggal={tanggal} />
                     ))}
