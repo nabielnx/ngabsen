@@ -71,9 +71,9 @@ export default async function AdminHarianPage({ searchParams }: PageProps<"/admi
         </p>
       ) : (
         <div className="flex flex-col gap-8">
-          <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-3 md:divide-x-[1.5px]">
-            {kolom.map((k, i) => (
-              <section key={k.kunci} aria-label={k.judul} className={i > 0 ? "md:pl-6" : undefined}>
+          <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
+            {kolom.map((k) => (
+              <section key={k.kunci} aria-label={k.judul}>
                 <div className="flex items-baseline justify-between gap-2 border-b-[1.5px] pb-2">
                   <h2 className="font-bold">{k.judul}</h2>
                   <span className="text-sm tabular-nums text-muted-foreground">
