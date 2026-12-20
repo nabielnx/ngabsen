@@ -54,9 +54,9 @@ export function BarisKaryawan({ profil, h, tanggal }: Props) {
                 {act.telat_kembali_menit > 0 && (
                   <span className="font-semibold text-alpa">+{act.telat_kembali_menit} mnt</span>
                 )}
-                <FotoAbsen path={act.foto_mulai ?? null} label={`Mulai ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_mulai)} viaTablet={act.via_tablet_mulai} />
+                <FotoAbsen path={act.foto_mulai ?? null} label="Mulai" judul={`Mulai ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_mulai)} viaTablet={act.via_tablet_mulai} />
                 {act.jam_selesai && (
-                  <FotoAbsen path={act.foto_selesai ?? null} label={`Kembali ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_selesai)} viaTablet={act.via_tablet_selesai} />
+                  <FotoAbsen path={act.foto_selesai ?? null} label="Kembali" judul={`Kembali ${act.nama_aktivitas}`} nama={profil.nama} jam={formatJam(act.jam_selesai)} viaTablet={act.via_tablet_selesai} />
                 )}
               </li>
             ))}
